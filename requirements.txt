@@ -1,3 +1,5 @@
-pywebview
-pandas
-openpyxl
+pywebview>=5.0,<7.0
+pandas>=2.0,<4.0
+openpyxl>=3.1,<4.0
+xlrd>=2.0,<3.0
+odfpy>=1.4,<2.0

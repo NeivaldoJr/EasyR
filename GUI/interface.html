@@ -4,16 +4,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <title>EasyR</title>
-<link rel="stylesheet" href="estilo.css?v=6" />
+<link rel="stylesheet" href="estilo.css?v=20" />
 </head>
-<body class="theme-amber">
+<body class="theme-student style-simples">
 
-  <!--========= 2. FUNDO DECORATIVO E BARRA SUPERIOR (HEADER) ==============-->
+  <!--========= 2. FUNDO DECORATIVO, ESTILOS, EFEITOS E BARRA SUPERIOR (HEADER) ==============-->
   <svg class="dunes-layer" viewBox="0 0 1440 900" preserveAspectRatio="none">
     <path d="M0,740 Q360,670 720,730 T1440,700 L1440,900 L0,900 Z" fill="var(--dune-1)" />
     <path d="M0,800 Q440,850 920,785 T1440,810 L1440,900 L0,900 Z" fill="var(--dune-2)" />
   </svg>
+  <div class="estilo-decor-layer" id="camada-estilo-decor" aria-hidden="true"></div>
+  <canvas class="efeitos-canvas" id="canvas-efeitos" aria-hidden="true"></canvas>
 
   <header>
     <div class="brand">
@@ -28,25 +33,34 @@
       <button class="theme-switch" onclick="abrirGuia(1)" id="btn-nova-analise" style="display: none;">
         + Nova Análise
       </button>
-      <button class="theme-switch" onclick="alternarTema()" id="btn-tema">
-        Modo: Horizonte Âmbar
+
+      <div class="idioma-dropdown" id="wrap-idioma">
+        <button class="theme-switch theme-switch-flag" onclick="alternarMenuIdioma(event)" id="btn-idioma" title="Idioma / Language / Idioma / Sprache">
+          <span id="flag-idioma-atual"></span>
+          <span id="txt-idioma-atual">Português</span>
+        </button>
+        <div class="idioma-menu" id="menu-idiomas"></div>
+      </div>
+
+      <button class="theme-switch" onclick="abrirModalAparencia()" id="btn-tema">
+        Aparência: Student
       </button>
     </div>
   </header>
 
   <!--========= 3. MOLDURA PRINCIPAL (GLASS CARD) ==============-->
   <main>
-    <div class="glass-card">
+    <div class="glass-card" id="glass-card-principal">
       <div class="molten-bar"></div>
 
       <!--========= 4. GUIA 1 — SELEÇÃO DA ANÁLISE ESTATÍSTICA ==============-->
       <section class="guia ativa" id="guia-1">
-        <div class="guia-header">
+    <div class="guia-header">
           <h2>
-            Escolha a Análise Estatística
-            <span class="help-tip" data-help="Passe o mouse sobre o ícone (?) de cada cartão para ver quando aquela análise estatística é mais indicada.">?</span>
+            <span id="h2-guia-1">Escolha a Análise Estatística</span>
+            <span class="help-tip" data-help="Passe o mouse sobre o ícone (?) de cada cartão para ver quando aquela análise estatística é mais indicada." data-help-en="Hover over the (?) icon on each card to see when that statistical analysis is most appropriate." data-help-es="Pase el cursor sobre el icono (?) de cada tarjeta para ver cuándo se recomienda ese análisis estadístico." data-help-de="Bewegen Sie den Mauszeiger über das Symbol (?) auf jeder Karte, um zu sehen, wann diese statistische Analyse am besten geeignet ist.">?</span>
           </h2>
-          <p>Selecione o delineamento experimental, teste de comparação de médias ou análise exploratória.</p>
+          <p id="p-guia-1">Selecione o delineamento experimental, teste de comparação de médias ou análise exploratória.</p>
         </div>
 
         <div class="design-grid" id="grid-delineamentos"></div>
@@ -57,14 +71,18 @@
         <div class="guia-header">
           <h2>
             <span id="titulo-guia-2">Importação da Planilha</span>
-            <span class="help-tip" data-help="Aceita arquivos .xlsx, .xls ou .csv. A primeira linha deve conter os nomes das colunas, sem células mescladas ou linhas em branco acima do cabeçalho.">?</span>
+            <span class="help-tip" data-help="Aceita arquivos .xlsx, .xls, .ods ou .csv. A primeira linha deve conter os nomes das colunas, sem células mescladas ou linhas em branco acima do cabeçalho." data-help-en="Accepts .xlsx, .xls, .ods, or .csv files. The first row must contain column names, with no merged cells or blank rows above the header." data-help-es="Acepta archivos .xlsx, .xls, .ods o .csv. La primera fila debe contener los nombres de las columnas, sin celdas combinadas ni filas vacías sobre el encabezado." data-help-de="Akzeptiert .xlsx-, .xls-, .ods- oder .csv-Dateien. Die erste Zeile muss die Spaltennamen enthalten, ohne verbundene Zellen oder Leerzeilen über der Kopfzeile.">?</span>
           </h2>
-          <p>Selecione o arquivo Excel ou CSV e escolha a aba correspondente ao conjunto de dados.</p>
+          <p id="p-guia-2">Selecione a planilha (.xlsx, .xls, .ods ou .csv) e escolha a aba correspondente ao conjunto de dados.</p>
         </div>
 
         <div class="toolbar">
-          <button class="btn-solar" onclick="abrirPlanilha()">
-            Selecionar Planilha (.xlsx / .csv)
+          <button class="btn-solar" id="btn-selecionar-planilha" onclick="abrirPlanilha()">
+            Selecionar Planilha (.xlsx / .xls / .ods / .csv)
+          </button>
+
+          <button type="button" class="btn-ghost" id="btn-planilha-modelo" onclick="baixarPlanilhaModelo()" title="Baixar planilha Excel de exemplo já formatada para esta análise">
+            Baixar Planilha Modelo (.xlsx)
           </button>
 
           <div class="file-meta" id="info-arquivo">
@@ -75,12 +93,12 @@
           <div class="controles-direita">
             <label class="toggle-vis">
               <input type="checkbox" id="chk-visualizar" onchange="alternarVisualizacaoTabela()" />
-              <span>Visualizar dados</span>
-              <span class="help-tip" data-help="Exibe todas as linhas da planilha carregada para você conferir se números e textos foram lidos corretamente.">?</span>
+              <span id="lbl-visualizar-dados">Visualizar dados</span>
+              <span class="help-tip" data-help="Exibe todas as linhas da planilha carregada para você conferir se números e textos foram lidos corretamente." data-help-en="Displays all rows of the loaded spreadsheet so you can verify that numbers and text were parsed properly." data-help-es="Muestra todas las filas de la hoja cargada para verificar que los números y textos se hayan leído correctamente." data-help-de="Zeigt alle Zeilen der geladenen Tabelle an, damit Sie prüfen können, ob Zahlen und Texte korrekt eingelesen wurden.">?</span>
             </label>
 
             <div class="aba-selector-box">
-              <span>Aba:<span class="help-tip" data-help="Se o arquivo Excel tiver várias planilhas (abas), escolha aqui qual aba contém os dados desta análise.">?</span></span>
+              <span><span id="lbl-aba">Aba:</span><span class="help-tip" data-help="Se o arquivo Excel tiver várias planilhas (abas), escolha aqui qual aba contém os dados desta análise." data-help-en="If your Excel file contains multiple worksheets (tabs), select the sheet holding the dataset for this analysis." data-help-es="Si su archivo Excel contiene varias hojas (pestañas), elija aquí cuál contiene los datos de este análisis." data-help-de="Wenn Ihre Excel-Datei mehrere Arbeitsblätter enthält, wählen Sie hier das Blatt mit den Daten dieser Analyse.">?</span></span>
               <select class="dune-select" id="select-aba" disabled onchange="mudarAba(this.value)">
                 <option>-</option>
               </select>
@@ -98,8 +116,8 @@
         <div class="alerts-strip" id="strip-alertas"></div>
 
         <div class="footer-nav">
-          <button class="btn-ghost" onclick="abrirGuia(1)">← Trocar Análise</button>
-          <button class="btn-solar" onclick="irParaVariaveis()">Continuar para Variáveis →</button>
+          <button class="btn-ghost" id="btn-voltar-g1" onclick="abrirGuia(1)">← Trocar Análise</button>
+          <button class="btn-solar" id="btn-ir-vars" onclick="irParaVariaveis()">Continuar para Variáveis →</button>
         </div>
       </section>
 
@@ -107,15 +125,15 @@
       <section class="guia" id="guia-3">
         <div class="guia-header">
           <h2 id="titulo-guia-3">Mapeamento de Fatores e Variáveis</h2>
-          <p>Defina as colunas estruturais e marque todas as variáveis resposta da análise.</p>
+          <p id="p-guia-3">Defina as colunas estruturais e marque todas as variáveis resposta da análise.</p>
         </div>
 
         <div class="mapeamento-grid">
           <div class="panel-box">
             <h4>
               <span>
-                Fatores e Estrutura
-                <span class="help-tip" data-help="Indique quais colunas representam os tratamentos, blocos ou fatores do experimento. Colunas escolhidas aqui são bloqueadas na lista de variáveis resposta.">?</span>
+                <span id="h4-fatores">Fatores e Estrutura</span>
+                <span class="help-tip" data-help="Indique quais colunas representam os tratamentos, blocos ou fatores do experimento. Colunas escolhidas aqui são bloqueadas na lista de variáveis resposta." data-help-en="Assign the columns representing treatments, blocks, or experimental factors. Columns selected here are locked out of the response variable list." data-help-es="Indique qué columnas representan los tratamientos, bloques o factores del experimento. Las columnas elegidas aquí se bloquean en la lista de variables respuesta." data-help-de="Weisen Sie die Spalten für Behandlungen, Blöcke oder Versuchsfaktoren zu. Hier gewählte Spalten werden in der Zielvariablenliste gesperrt.">?</span>
               </span>
             </h4>
             <div id="container-fatores"></div>
@@ -124,12 +142,12 @@
           <div class="panel-box">
             <h4>
               <span>
-                Variáveis Resposta
-                <span class="help-tip" data-help="Marque todas as variáveis medidas no experimento (altura, massa, produtividade, etc.). O script R rodará a análise automaticamente para cada uma.">?</span>
+                <span id="h4-respostas">Variáveis Resposta</span>
+                <span class="help-tip" data-help="Marque todas as variáveis medidas no experimento (altura, massa, produtividade, etc.). O script R rodará a análise automaticamente para cada uma." data-help-en="Check all measured response variables (height, mass, yield, etc.). The generated R script will automatically run the analysis for each variable." data-help-es="Marque todas las variables medidas en el experimento (altura, masa, rendimiento, etc.). El script R ejecutará el análisis automáticamente para cada una." data-help-de="Markieren Sie alle gemessenen Zielvariablen (Höhe, Masse, Ertrag usw.). Das R-Skript führt die Analyse automatisch für jede Variable aus.">?</span>
               </span>
               <div class="acoes-inline">
-                <button class="btn-ghost btn-mini" onclick="limparSelecaoVars()">Limpar</button>
-                <button class="btn-ghost btn-mini" onclick="marcarTodasNumericas()">Marcar Numéricas</button>
+                <button class="btn-ghost btn-mini" id="btn-limpar-vars" onclick="limparSelecaoVars()">Limpar</button>
+                <button class="btn-ghost btn-mini" id="btn-marcar-num" onclick="marcarTodasNumericas()">Marcar Numéricas</button>
               </div>
             </h4>
             <div class="vars-list" id="lista-variaveis"></div>
@@ -137,12 +155,12 @@
         </div>
 
         <div class="footer-nav">
-          <button class="btn-ghost" onclick="abrirGuia(2)">← Voltar para Planilha</button>
-          <button class="btn-solar" onclick="irParaParametros()">Parâmetros da Análise →</button>
+          <button class="btn-ghost" id="btn-voltar-g2" onclick="abrirGuia(2)">← Voltar para Planilha</button>
+          <button class="btn-solar" id="btn-ir-params" onclick="irParaParametros()">Parâmetros da Análise →</button>
         </div>
       </section>
 
-      <!--========= 7. GUIA 4 — SIGNIFICÂNCIA (α), PALETA E ESTÚDIO GRÁFICO ==============-->
+      <!--========= 7. GUIA 4 — SIGNIFICÂNCIA (α), PALETA, ESTÚDIO E PRÉ-VISUALIZAÇÃO ==============-->
       <section class="guia" id="guia-4">
         <div class="guia-header">
           <h2 id="titulo-guia-4">Parâmetros e Personalização Científica</h2>
@@ -150,362 +168,550 @@
         </div>
 
         <div class="param-grid" id="grid-parametros">
-          <!-- Coluna Esquerda: Alfa + Paleta de Cores -->
-          <div class="panel-box panel-scroll">
-            <div id="bloco-pvalor">
-              <h4>
-                <span>
-                  Nível de Significância (α)
-                  <span class="help-tip" data-help="Probabilidade máxima aceita de rejeitar uma hipótese verdadeira (erro Tipo I). O padrão mais usado na agronomia é α = 0,05 (5%).">?</span>
-                </span>
-              </h4>
-              <div class="alfa-pills">
-                <div class="alfa-pill" data-val="0.01" onclick="selecionarAlfa(0.01)">α = 0,01 (1%)</div>
-                <div class="alfa-pill ativo" data-val="0.05" onclick="selecionarAlfa(0.05)">α = 0,05 (5%)</div>
-                <div class="alfa-pill" data-val="0.10" onclick="selecionarAlfa(0.10)">α = 0,10 (10%)</div>
+          <!-- COLUNA ESQUERDA: 2 Blocos Compactos Empilhados -->
+          <div class="param-left-stack" id="coluna-esquerda-params">
+            <!-- Bloco Superior Esquerdo: Alfa + Paleta de Cores -->
+            <div class="panel-box param-card-top" id="bloco-topo-esquerdo">
+              <div id="bloco-pvalor">
+                <h4>
+                  <span>
+                    <span id="h4-alfa">Nível de Significância (α)</span>
+                    <span class="help-tip" data-help="Probabilidade máxima aceita de rejeitar uma hipótese verdadeira (erro Tipo I). O padrão mais usado na agronomia é α = 0,05 (5%)." data-help-en="Maximum accepted probability of rejecting a true null hypothesis (Type I error). The standard threshold in agronomy is α = 0.05 (5%)." data-help-es="Probabilidad máxima aceptada de rechazar una hipótesis nula verdadera (error Tipo I). El estándar más usado en agronomía es α = 0,05 (5%)." data-help-de="Maximal akzeptierte Irrtumswahrscheinlichkeit zur Ablehnung einer wahren Nullhypothese (Fehler 1. Art). Der Standard in der Agronomie ist α = 0,05 (5%).">?</span>
+                  </span>
+                </h4>
+                <div class="alfa-pills">
+                  <div class="alfa-pill" data-val="0.01" onclick="selecionarAlfa(0.01)">α = 0,01 (1%)</div>
+                  <div class="alfa-pill ativo" data-val="0.05" onclick="selecionarAlfa(0.05)">α = 0,05 (5%)</div>
+                  <div class="alfa-pill" data-val="0.10" onclick="selecionarAlfa(0.10)">α = 0,10 (10%)</div>
+                </div>
+                <div class="alfa-custom-row">
+                  <label id="lbl-alfa-custom">Valor personalizado:</label>
+                  <input type="number" id="input-alfa" class="dune-input input-alfa" step="0.005" min="0.0001" max="0.5" value="0.05" oninput="atualizarAlfaManual(this.value)" />
+                </div>
               </div>
-              <div class="alfa-custom-row">
-                <label>Valor personalizado:</label>
-                <input type="number" id="input-alfa" class="dune-input input-alfa" step="0.005" min="0.0001" max="0.5" value="0.05" oninput="atualizarAlfaManual(this.value)" />
+
+              <div id="aviso-sem-grafico" class="aviso-tabela-box" style="display:none;">
+                Esta análise gera apenas tabelas estatísticas descritivas (sem figuras). Ajuste o nível de significância se aplicável e clique em <strong>Gerar Código R</strong>.
+              </div>
+
+              <div id="bloco-export-tabelas-desc" class="graf-campo" style="display:none; margin-top: 10px;">
+                <label>
+                  Exportar Tabelas (Excel / CSV)
+                  <span class="help-tip" data-help="Salva automaticamente as tabelas estatísticas finais em planilha Excel (.xlsx) ou CSV na pasta de saída, com data e hora local no nome." data-help-en="Automatically saves final statistical tables as an Excel workbook (.xlsx) or CSV files in the output folder, stamped with local date and time." data-help-es="Guarda automáticamente las tablas estadísticas finales en Excel (.xlsx) o CSV en la carpeta de salida, con fecha y hora local." data-help-de="Speichert die finalen Ergebnistabellen automatisch als Excel-Datei (.xlsx) oder CSV mit lokalem Zeitstempel im Ausgabeordner.">?</span>
+                </label>
+                <select class="dune-select dune-select-full" id="cfg-exportar-tabelas-desc" onchange="atualizarConfigGrafico('exportar_tabelas', this.value)">
+                  <option value="none">Não exportar tabelas (apenas console)</option>
+                  <option value="xlsx">Excel (.xlsx — abas organizadas)</option>
+                  <option value="csv">CSV (.csv — nativo, sem pacotes extras)</option>
+                </select>
+              </div>
+
+              <div id="bloco-paleta">
+                <h4>
+                  <span>
+                    <span id="h4-paleta">Paleta de Cores</span>
+                    <span class="help-tip" data-help="Sequência de cores aplicadas às barras, curvas ou grupos dos gráficos gerados pelo ggplot2. Clique em um slot para editá-lo." data-help-en="Sequence of colors applied to bars, curves, or groups in ggplot2 figures. Click any slot to edit its color." data-help-es="Secuencia de colores aplicada a barras, curvas o grupos en las figuras de ggplot2. Haga clic en cualquier espacio para editar su color." data-help-de="Farbfolge für Balken, Kurven oder Gruppen in ggplot2-Grafiken. Klicken Sie auf ein Feld, um die Farbe anzupassen.">?</span>
+                  </span>
+                  <div class="acoes-inline">
+                    <span class="texto-slot-ativo" id="lbl-slot-ativo">Cor 1</span>
+                    <button class="btn-ghost btn-mini" onclick="adicionarSlotCor()">+ Cor</button>
+                  </div>
+                </h4>
+
+                <div class="paleta-ativa" id="container-paleta"></div>
+
+                <div class="seletor-espectro">
+                  <div class="canvas-box">
+                    <canvas id="canvas-espectro" width="400" height="76"></canvas>
+                  </div>
+
+                  <input type="range" min="0" max="360" value="32" class="hue-slider" id="slider-matiz" oninput="mudarMatiz(this.value)" />
+
+                  <div class="swatches-grid" id="grid-swatches"></div>
+
+                  <div class="hex-row">
+                    <div class="preview-cor-atual" id="preview-cor"></div>
+                    <input type="text" id="input-hex" class="dune-input input-hex" maxlength="7" value="#F2A33A" oninput="digitarHex(this.value)" />
+                    <span class="texto-hex-dica">HEX (#000000 a #FFFFFF)</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div id="aviso-sem-grafico" class="aviso-tabela-box" style="display:none;">
-              Esta análise gera apenas tabelas estatísticas descritivas (sem figuras). Ajuste o nível de significância se aplicável e clique em <strong>Gerar Código R</strong>.
-            </div>
+            <!-- Bloco Inferior Esquerdo: Acabamento Científico do Gráfico -->
+            <div class="panel-box param-card-bottom" id="bloco-estilo-grafico">
+              <div class="studio-header">
+                <h4>
+                  <span>
+                    <span id="h4-acabamento">Acabamento Científico do Gráfico</span>
+                    <span class="help-tip" data-help="Personaliza o tema do ggplot2, tipografia, barras de erro, marcadores, títulos e exportação. Use 'Padrão Artigo' ou salve suas próprias configurações." data-help-en="Customizes ggplot2 theme, typography, error bars, markers, titles, and export resolution. Use 'Journal Default' or save your own custom profiles." data-help-es="Personaliza el tema de ggplot2, tipografía, barras de error, marcadores, títulos y resolución de exportación. Use 'Estándar Artículo' o guarde sus propios perfiles." data-help-de="Passt ggplot2-Thema, Typografie, Fehlerbalken, Marker, Titel und Exportauflösung an. Nutzen Sie 'Journal-Standard' oder speichern Sie eigene Profile.">?</span>
+                  </span>
+                </h4>
 
-            <div id="bloco-paleta">
-              <h4>
-                <span>
-                  Paleta de Cores
-                  <span class="help-tip" data-help="Sequência de cores aplicadas às barras, curvas ou grupos dos gráficos gerados pelo ggplot2. Clique em um slot para editá-lo.">?</span>
-                </span>
-                <div class="acoes-inline">
-                  <span class="texto-slot-ativo" id="lbl-slot-ativo">Cor 1</span>
-                  <button class="btn-ghost btn-mini" onclick="adicionarSlotCor()">+ Cor</button>
+                <div class="presets-toolbar">
+                  <button type="button" class="btn-ghost btn-mini" id="btn-padrao-artigo" onclick="resetarConfigGrafico()" title="Restaurar configurações padrão de artigo científico">
+                    Padrão Artigo
+                  </button>
+                  <button type="button" class="btn-ghost btn-mini" id="btn-salvar-padrao-g4" onclick="salvarPreferenciasPadrao(this)" title="Salvar idioma, tema, α, paleta e estilo gráfico como padrão ao abrir o EasyR">
+                    Salvar Padrão
+                  </button>
+                  <div class="presets-slots-group" id="bar-presets-grafico"></div>
                 </div>
-              </h4>
+              </div>
 
-              <div class="paleta-ativa" id="container-paleta"></div>
+              <!-- Sub-bloco A: Estrutura e Fundo -->
+              <div class="graf-secao">
+                <div class="graf-secao-titulo">1. Estrutura, Moldura e Fundo</div>
+                <div class="graf-grid-2">
+                  <div class="graf-campo">
+                    <label>
+                      Estilo da Moldura
+                      <span class="help-tip" data-help="Clássico (theme_classic) mostra apenas os eixos X e Y em L, sendo o padrão preferido de revistas científicas. Caixa fechada (theme_bw) desenha borda nos 4 lados." data-help-en="Classic (theme_classic) shows only L-shaped X and Y axes, preferred by most scientific journals. Boxed (theme_bw) draws a 4-sided border." data-help-es="Clásico (theme_classic) muestra solo los ejes X e Y en L, preferido por las revistas científicas. Caja cerrada (theme_bw) dibuja borde en los 4 lados." data-help-de="Klassisch (theme_classic) zeigt nur L-förmige X- und Y-Achsen (Standard vieler Fachzeitschriften). Geschlossener Rahmen (theme_bw) zeichnet 4 Seitenränder.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-tema" onchange="atualizarConfigGrafico('tema', this.value)">
+                      <option value="classic">Clássico (Eixos X e Y em L)</option>
+                      <option value="bw">Caixa Fechada (Borda 4 lados)</option>
+                      <option value="minimal">Minimalista (Sem bordas)</option>
+                      <option value="light">Claro Suave (Grade leve)</option>
+                    </select>
+                  </div>
 
-              <div class="seletor-espectro">
-                <div class="canvas-box">
-                  <canvas id="canvas-espectro" width="400" height="105"></canvas>
+                  <div class="graf-campo">
+                    <label>
+                      Linhas de Grade (Grid)
+                      <span class="help-tip" data-help="Controla as linhas auxiliares no fundo do gráfico. Revistas científicas geralmente pedem fundo limpo (Sem grade) ou apenas linhas horizontais principais." data-help-en="Controls background reference grid lines. Scientific journals typically require a clean background (No grid) or major horizontal lines only." data-help-es="Controla las líneas guía del fondo. Las revistas científicas suelen exigir fondo limpio (Sin cuadrícula) o solo líneas horizontales principales." data-help-de="Steuert die Hilfslinien im Hintergrund. Fachzeitschriften bevorzugen meist keinen Hintergrundraster (Kein Gitter) oder nur horizontale Hauptlinien.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-grid" onchange="atualizarConfigGrafico('grid', this.value)">
+                      <option value="none">Sem grade (Fundo limpo)</option>
+                      <option value="major_y">Apenas horizontais principais</option>
+                      <option value="major">Principais (X e Y)</option>
+                      <option value="both">Completa (Principais + Secundárias)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Fundo da Imagem
+                      <span class="help-tip" data-help="Escolha Branco Sólido para artigos/PDFs ou Transparente para inserir diretamente sobre slides e pôsteres sem caixa branca ao redor." data-help-en="Choose Solid White for manuscripts/PDFs or Transparent to place directly over slides and posters without a white bounding box." data-help-es="Elija Blanco sólido para artículos/PDF o Transparente para insertar directamente sobre diapositivas y pósteres sin recuadro blanco." data-help-de="Wählen Sie Reinweiß für Artikel/PDFs oder Transparent für Folien und Poster ohne weißen Hintergrundkasten.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-fundo" onchange="atualizarConfigGrafico('fundo', this.value)">
+                      <option value="white">Branco sólido (#FFFFFF)</option>
+                      <option value="transparent">Transparente (Slides / Pôster)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Ancorar Eixo Y no Zero
+                      <span class="help-tip" data-help="Elimina o vão vazio abaixo das barras (expand = 0 na base) e adiciona 15% de folga no topo para que as letras estatísticas não fiquem cortadas." data-help-en="Removes empty padding below bars (expand = 0 at baseline) and adds 15% top headroom so statistical letters are never clipped." data-help-es="Elimina el espacio vacío bajo las barras (expand = 0 en la base) y añade un margen superior para que las letras estadísticas no se recorten." data-help-de="Entfernt den Leerraum unter Balken (expand = 0 an der Basis) und fügt oben Spielraum hinzu, damit statistische Buchstaben nicht abgeschnitten werden.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-ancorar-zero" onchange="atualizarConfigGrafico('ancorar_zero', this.value === 'true')">
+                      <option value="true">Sim (Base em 0 + folga topo)</option>
+                      <option value="false">Automático (Escala livre)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-bloco B: Tipografia e Eixos -->
+              <div class="graf-secao">
+                <div class="graf-secao-titulo">2. Tipografia e Eixos</div>
+                <div class="graf-grid-2">
+                  <div class="graf-campo">
+                    <label>
+                      Família da Fonte
+                      <span class="help-tip" data-help="Sem serifa (Arial/Helvetica) é exigida pela maioria das revistas internacionais; Com serifa (Times New Roman) segue normas clássicas de teses e dissertações." data-help-en="Sans-serif (Arial/Helvetica) is required by most international journals; Serif (Times New Roman) follows classic thesis and dissertation guidelines." data-help-es="Sin serifa (Arial/Helvetica) es exigida por la mayoría de revistas internacionales; Con serifa (Times New Roman) sigue normas clásicas de tesis." data-help-de="Serifenlos (Arial/Helvetica) wird von den meisten internationalen Zeitschriften verlangt; Serifen (Times New Roman) entspricht klassischen Abschlussarbeiten.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-fonte-familia" onchange="atualizarConfigGrafico('fonte_familia', this.value)">
+                      <option value="sans">Sem Serifa (Arial / Helvetica)</option>
+                      <option value="serif">Com Serifa (Times New Roman)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Tamanho Base da Fonte
+                      <span class="help-tip" data-help="Define o tamanho dos textos nos eixos e legendas. Use 12 pt ou 14 pt quando a figura for reduzida para uma coluna de revista." data-help-en="Sets the base text size for axes and legends. Use 12 pt or 14 pt when the figure will be scaled down to a single journal column." data-help-es="Define el tamaño base del texto en ejes y leyendas. Use 12 pt o 14 pt cuando la figura se reduzca a una columna de revista." data-help-de="Legt die Basisschriftgröße für Achsen und Legenden fest. Nutzen Sie 12 pt oder 14 pt, wenn die Grafik auf Spaltenbreite verkleinert wird.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-fonte-tamanho" onchange="atualizarConfigGrafico('fonte_tamanho', Number(this.value))">
+                      <option value="10">10 pt (Compacto)</option>
+                      <option value="12" selected>12 pt (Padrão Artigo)</option>
+                      <option value="14">14 pt (Alta Legibilidade)</option>
+                      <option value="16">16 pt (Pôster / Apresentação)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Cor das Letras e Eixos
+                      <span class="help-tip" data-help="Por padrão o ggplot2 usa cinza escuro nas letras. Trocar para Preto Puro (#000000) evita impressão apagada e atende normas editoriais." data-help-en="By default ggplot2 uses dark gray text. Switching to Pure Black (#000000) prevents faded print output and meets editorial standards." data-help-es="Por defecto ggplot2 usa gris oscuro en el texto. Cambiar a Negro Puro (#000000) evita impresiones tenues y cumple normas editoriales." data-help-de="Standardmäßig nutzt ggplot2 dunkelgrauen Text. Reinschwarz (#000000) verhindert blassen Druck und erfüllt Verlagsrichtlinien.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-cor-texto" onchange="atualizarConfigGrafico('cor_texto', this.value)">
+                      <option value="#000000">Preto Puro (#000000)</option>
+                      <option value="#222222">Grafite Escuro (#222222)</option>
+                      <option value="#503C2C">Marrom Sépia (#503C2C)</option>
+                      <option value="#1B365D">Azul Marinho (#1B365D)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Ângulo dos Nomes no Eixo X
+                      <span class="help-tip" data-help="Incline para 45° ou 90° quando os nomes dos tratamentos forem longos e estiverem se sobrepondo no eixo horizontal." data-help-en="Rotate to 45° or 90° when treatment labels are long and overlap along the horizontal axis." data-help-es="Incline a 45° o 90° cuando los nombres de los tratamientos sean largos y se superpongan en el eje horizontal." data-help-de="Drehen Sie auf 45° oder 90°, wenn lange Behandlungsnamen auf der horizontalen Achse überlappen.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-angulo-x" onchange="atualizarConfigGrafico('angulo_x', Number(this.value))">
+                      <option value="0">0° (Horizontal)</option>
+                      <option value="45">45° (Inclinado)</option>
+                      <option value="90">90° (Vertical)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-bloco C: Camadas Estatísticas (Adaptável por análise) -->
+              <div class="graf-secao" id="secao-camadas-estat">
+                <div class="graf-secao-titulo">3. Elementos Estatísticos e Marcadores</div>
+                <div class="graf-grid-2">
+                  <div class="graf-campo" id="grp-barras-erro">
+                    <label>
+                      Barras de Erro
+                      <span class="help-tip" data-help="Erro Padrão (EPM) mede a precisão da média e é o mais usado em artigos agronômicos; Desvio Padrão (DP) mostra a dispersão dos dados." data-help-en="Standard Error (SEM) measures mean precision and is standard in agronomy papers; Standard Deviation (SD) shows raw sample dispersion." data-help-es="El Error Estándar (EE) mide la precisión de la media y es común en artículos agronómicos; la Desviación Estándar (DE) muestra la dispersión de los datos." data-help-de="Der Standardfehler (SEM) misst die Präzision des Mittelwerts; die Standardabweichung (SD) zeigt die Streuung der Einzelwerte.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-barra-erro" onchange="atualizarConfigGrafico('barra_erro', this.value)">
+                      <option value="se">Erro Padrão da Média (EPM)</option>
+                      <option value="sd">Desvio Padrão (DP)</option>
+                      <option value="ci">Intervalo de Confiança (IC 95%)</option>
+                      <option value="none">Ocultar barras de erro</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-letras">
+                    <label>
+                      Letras / Marcadores de Média
+                      <span class="help-tip" data-help="Exibe ou oculta as letras do teste de comparação (Tukey, Scott-Knott, Scheffé) ou asteriscos de significância (Dunnett) acima das barras." data-help-en="Shows or hides post-hoc grouping letters (Tukey, Scott-Knott, Scheffé) or significance asterisks (Dunnett) above bars." data-help-es="Muestra u oculta las letras de comparación (Tukey, Scott-Knott, Scheffé) o asteriscos de significancia (Dunnett) sobre las barras." data-help-de="Zeigt oder verbirgt die Gruppierungsbuchstaben (Tukey, Scott-Knott, Scheffé) bzw. Signifikanzsterne (Dunnett) über den Balken.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-mostrar-letras" onchange="atualizarConfigGrafico('mostrar_letras', this.value === 'true')">
+                      <option value="true">Exibir letras/marcadores</option>
+                      <option value="false">Ocultar letras</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-dunnett-ctrl" style="display:none;">
+                    <label>
+                      Rótulo da Testemunha (Dunnett)
+                      <span class="help-tip" data-help="Define como o controle selecionado da planilha aparece identificado acima da barra de referência no gráfico do teste de Dunnett." data-help-en="Controls how the selected reference control appears labeled above its bar in Dunnett's test chart." data-help-es="Define cómo aparece etiquetado el testigo seleccionado sobre su barra de referencia en el gráfico de Dunnett." data-help-de="Legt fest, wie die gewählte Referenzkontrolle im Dunnett-Diagramm über ihrem Balken beschriftet wird.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-dunnett-ctrl" onchange="atualizarConfigGrafico('rotulo_dunnett_controle', this.value)">
+                      <option value="excel">Nome exato do Excel (Recomendado)</option>
+                      <option value="controle">Texto padrão ("Controle")</option>
+                      <option value="vazio">Ocultar rótulo sobre a barra</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-pontos">
+                    <label>
+                      Pontos Individuais (Jitter)
+                      <span class="help-tip" data-help="Plota cada repetição real sobre as barras ou boxplots. Muitos revisores exigem essa camada para mostrar a distribuição real dos dados." data-help-en="Overlays individual replicate observations on bars or boxplots. Many reviewers request this layer to show the true data distribution." data-help-es="Grafica cada repetición individual sobre las barras o boxplots. Muchos revisores solicitan esta capa para mostrar la distribución real de los datos." data-help-de="Zeichnet jede einzelne Wiederholung über Balken oder Boxplots. Viele Gutachter verlangen dies zur Darstellung der wahren Datenverteilung.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-mostrar-pontos" onchange="atualizarConfigGrafico('mostrar_pontos', this.value === 'true')">
+                      <option value="false">Ocultar pontos brutos</option>
+                      <option value="true">Mostrar pontos das repetições</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-ponto-cor">
+                    <label>
+                      Cor dos Pontos
+                      <span class="help-tip" data-help="Define se os pontos individuais seguem a cor do texto (alto contraste), a paleta de cada tratamento ou uma cor de destaque." data-help-en="Sets whether individual data points follow text color (high contrast), each treatment's palette color, or a single highlight accent." data-help-es="Define si los puntos individuales siguen el color del texto (alto contraste), el color de cada tratamiento o un color de destaque único." data-help-de="Bestimmt, ob Einzelpunkte der Textfarbe (hoher Kontrast), der Behandlungsfarbe oder einer einzelnen Akzentfarbe folgen.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-ponto-cor" onchange="atualizarConfigGrafico('ponto_cor_modo', this.value)">
+                      <option value="texto">Cor do Texto / Contraste</option>
+                      <option value="paleta">Cores por Tratamento (Paleta)</option>
+                      <option value="destaque">Cor de Destaque Única</option>
+                    </select>
+                  </div>
+
+                  <!-- Seletor Visual de Marcadores (Série Única ou Múltipla) -->
+                  <div class="graf-campo graf-campo-span2" id="grp-ponto-forma">
+                    <label>
+                      <span id="lbl-titulo-marcadores">Formato dos Marcadores (pch)</span>
+                      <span class="help-tip" data-help="Escolha o símbolo geométrico (pch do R). Em análises com múltiplos grupos (Fatorial, Subdividida, Regressão, PCA, Cluster), você pode ativar vários marcadores simultaneamente para diferenciar as séries em P&B." data-help-en="Select the R point shape (pch). In multi-group analyses (Factorial, Split-Plot, Regression, PCA, Cluster), you can activate multiple shapes simultaneously to distinguish series in B&W." data-help-es="Elija la forma del marcador (pch de R). En análisis con múltiples grupos (Factorial, Subdividida, Regresión, PCA, Cluster), puede activar varias formas a la vez para diferenciar series en B&N." data-help-de="Wählen Sie die Punktform (R pch). Bei Analysen mit mehreren Gruppen (Faktoriell, Split-Plot, Regression, PCA, Cluster) können mehrere Symbole gleichzeitig für S/W-Druck aktiviert werden.">?</span>
+                    </label>
+                    <input type="hidden" id="cfg-ponto-forma" value="16" />
+                    <div class="marcadores-grid" id="seletor-marcadores-pch"></div>
+                    <div class="marcadores-dica" id="lbl-dica-marcadores"></div>
+                  </div>
+
+                  <div class="graf-campo" id="grp-reg-eq">
+                    <label>
+                      Equação e R² no Gráfico
+                      <span class="help-tip" data-help="Escreve automaticamente a equação do polinômio ajustado e o coeficiente de determinação (R²) dentro da área do gráfico." data-help-en="Automatically prints the fitted polynomial equation and coefficient of determination (R²) inside the plot area." data-help-es="Imprime automáticamente la ecuación del polinomio ajustado y el coeficiente de determinación (R²) en el gráfico." data-help-de="Schreibt automatisch die angepasste Polynomgleichung und das Bestimmtheitsmaß (R²) in das Diagramm.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-reg-equacao" onchange="atualizarConfigGrafico('reg_equacao', this.value === 'true')">
+                      <option value="true">Exibir Equação + R²</option>
+                      <option value="false">Ocultar Equação</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-reg-ic">
+                    <label>
+                      Faixa de Confiança (95%)
+                      <span class="help-tip" data-help="Desenha a sombra do intervalo de confiança ao redor da curva de regressão ajustada (se = TRUE no geom_smooth)." data-help-en="Draws the 95% confidence band around the fitted regression curve (se = TRUE in geom_smooth)." data-help-es="Dibuja la banda del intervalo de confianza alrededor de la curva de regresión ajustada." data-help-de="Zeichnet das Konfidenzband um die angepasste Regressionskurve.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-reg-ic" onchange="atualizarConfigGrafico('reg_ic', this.value === 'true')">
+                      <option value="true">Mostrar faixa sombreada</option>
+                      <option value="false">Apenas a linha da curva</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-reg-linetype">
+                    <label>
+                      Diferenciar Curvas (P&B)
+                      <span class="help-tip" data-help="Alterna o traçado entre linha contínua, tracejada e pontilhada quando há múltiplos grupos, garantindo leitura mesmo em impressão preto e branco." data-help-en="Cycles line styles (solid, dashed, dotted) across multiple groups so curves remain distinguishable in grayscale printing." data-help-es="Alterna estilos de línea (continua, discontinua, punteada) entre múltiples grupos para distinguir las curvas incluso en blanco y negro." data-help-de="Wechselt Linienstile (durchgezogen, gestrichelt, gepunktet) zwischen Gruppen, damit Kurven auch im Graustufendruck unterscheidbar bleiben.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-reg-linetype" onchange="atualizarConfigGrafico('reg_linetype', this.value === 'true')">
+                      <option value="true">Sim (Cor + Tipo de Linha)</option>
+                      <option value="false">Não (Todas contínuas)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-multi-rotulos">
+                    <label>
+                      Rótulos / Valores na Figura
+                      <span class="help-tip" data-help="Exibe os valores numéricos de correlação (r) dentro das células ou os nomes das amostras/variáveis na PCA e dendrogramas." data-help-en="Displays numeric correlation coefficients (r) inside cells or sample/variable labels in PCA biplots and dendrograms." data-help-es="Muestra los valores numéricos de correlación (r) dentro de las celdas o las etiquetas de muestras/variables en PCA y dendrogramas." data-help-de="Zeigt numerische Korrelationskoeffizienten (r) in den Zellen bzw. Proben-/Variablennamen in PCA-Biplots und Dendrogrammen an.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-multi-rotulos" onchange="atualizarConfigGrafico('multi_rotulos', this.value === 'true')">
+                      <option value="true">Exibir rótulos/valores</option>
+                      <option value="false">Ocultar rótulos</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-pca-elipse">
+                    <label>
+                      Elipses de Confiança (PCA)
+                      <span class="help-tip" data-help="Traça elipses de confiança (95%) ao redor de cada tratamento/grupo no biplot de Componentes Principais." data-help-en="Draws 95% confidence ellipses around each treatment/group in the Principal Component biplot." data-help-es="Traza elipses de confianza (95%) alrededor de cada tratamiento o grupo en el biplot de Componentes Principales." data-help-de="Zeichnet 95%-Konfidenzellipsen um jede Behandlung/Gruppe im Hauptkomponenten-Biplot.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-pca-elipse" onchange="atualizarConfigGrafico('pca_elipse', this.value === 'true')">
+                      <option value="true">Exibir elipses (quando houver grupo)</option>
+                      <option value="false">Ocultar elipses</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-dendro-orientacao">
+                    <label>
+                      Orientação / Espelhamento (Dendrograma)
+                      <span class="help-tip" data-help="Define se o dendrograma cresce na vertical ou horizontal e permite espelhar a ordem esquerda-direita dos ramos." data-help-en="Sets vertical or horizontal tree orientation and allows mirroring left-to-right branch order." data-help-es="Define la orientación vertical u horizontal del árbol y permite espejar el orden de las ramas." data-help-de="Legt die vertikale oder horizontale Ausrichtung des Dendrogramms fest und erlaubt das Spiegeln der Zweigreihenfolge.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-dendro-orientacao" onchange="atualizarConfigGrafico('orientacao_dendro', this.value)">
+                      <option value="vertical">Vertical (Padrão)</option>
+                      <option value="vertical_espelhado">Vertical Espelhado (Inverter Esq/Dir)</option>
+                      <option value="horizontal">Horizontal (Raiz à Esquerda)</option>
+                      <option value="horizontal_espelhado">Horizontal Espelhado</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo" id="grp-dendro-corte">
+                    <label>
+                      Linha de Corte e Ramos Coloridos
+                      <span class="help-tip" data-help="Exibe a linha tracejada na altura de corte (cutree) e colore os ramos pertencentes a cada grupo." data-help-en="Displays the dashed cut-off height line (cutree) and colors branches belonging to each cluster." data-help-es="Muestra la línea punteada en la altura de corte (cutree) y colorea las ramas de cada grupo." data-help-de="Zeigt die gestrichelte Schnitthöhenlinie (cutree) an und färbt die Zweige jedes Clusters ein.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-dendro-corte" onchange="atualizarConfigGrafico('mostrar_corte_dendro', this.value === 'true'); atualizarConfigGrafico('colorir_ramos_dendro', this.value === 'true')">
+                      <option value="true">Exibir linha de corte + ramos coloridos</option>
+                      <option value="false">Apenas ramos neutros (sem corte)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-bloco D: Títulos, Legenda, Eixos Personalizados e Exportação -->
+              <div class="graf-secao">
+                <div class="graf-secao-titulo">4. Títulos, Legenda e Exportação (ggsave)</div>
+                <div class="graf-grid-2">
+                  <div class="graf-campo graf-campo-span2">
+                    <label>
+                      Título do Gráfico (Opcional)
+                      <span class="help-tip" data-help="Deixe vazio para título automático, digite um título personalizado ou clique em 'Sem título' para remover o cabeçalho superior (padrão exigido por várias revistas)." data-help-en="Leave blank for an automatic title, type a custom title, or click 'No title' to omit the top header (required by many journals)." data-help-es="Deje en blanco para título automático, escriba uno personalizado o pulse 'Sin título' para omitir el encabezado superior (exigido por varias revistas)." data-help-de="Leer lassen für automatischen Titel, eigenen Titel eingeben oder auf 'Ohne Titel' klicken, um die Kopfzeile auszublenden.">?</span>
+                    </label>
+                    <div class="titulo-input-row">
+                      <input type="text" id="cfg-titulo-grafico" class="dune-input dune-input-full" placeholder="Automático (ex.: Tukey - Altura)" oninput="atualizarConfigGrafico('titulo_grafico', this.value)" />
+                      <button type="button" class="btn-ghost btn-mini" id="btn-sem-titulo" onclick="alternarSemTitulo()">Sem título</button>
+                    </div>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Posição da Legenda
+                      <span class="help-tip" data-help="Escolha Ocultar legenda quando os tratamentos já estiverem identificados no eixo X, evitando redundância exigida por revisores." data-help-en="Choose 'Hide legend' when treatments are already labeled on the X-axis to avoid redundancy flagged by reviewers." data-help-es="Elija 'Ocultar leyenda' cuando los tratamientos ya estén identificados en el eje X para evitar redundancias." data-help-de="Wählen Sie 'Legende ausblenden', wenn die Behandlungen bereits auf der X-Achse beschriftet sind, um Redundanz zu vermeiden.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-legenda" onchange="atualizarConfigGrafico('legenda', this.value)">
+                      <option value="top">Topo (Acima do gráfico)</option>
+                      <option value="bottom">Base (Abaixo do gráfico)</option>
+                      <option value="left">Esquerda (Lateral)</option>
+                      <option value="right">Direita (Lateral)</option>
+                      <option value="none">Ocultar legenda</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Salvar Gráficos em Pasta
+                      <span class="help-tip" data-help="Quando ativado, o script R cria uma pasta no diretório da planilha e exporta cada gráfico automaticamente. Se desativado, os gráficos são exibidos apenas na tela do R ou RStudio." data-help-en="When enabled, the R script creates a folder next to your spreadsheet and exports each figure automatically. Otherwise, charts display only in R or RStudio." data-help-es="Si está activado, el script R crea una carpeta junto a su hoja y exporta cada figura automáticamente. Si no, solo se muestran en R o RStudio." data-help-de="Wenn aktiviert, erstellt das R-Skript einen Ordner neben Ihrer Tabelle und speichert jede Grafik automatisch. Andernfalls erfolgt die Anzeige nur in R/RStudio.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-salvar-graficos" onchange="atualizarConfigGrafico('salvar_graficos', this.value === 'true')">
+                      <option value="true">Sim (Salvar arquivos na pasta)</option>
+                      <option value="false">Não (Exibir apenas no R ou RStudio)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Formato e Resolução
+                      <span class="help-tip" data-help="Configura o comando ggsave() no final do script R para salvar as figuras automaticamente em alta definição (300/600 DPI ou PDF vetorial)." data-help-en="Configures ggsave() at the end of the R script to export high-resolution figures (300/600 DPI or editable vector PDF)." data-help-es="Configura ggsave() en el script R para guardar las figuras automáticamente en alta resolución (300/600 DPI o PDF vectorial editable)." data-help-de="Konfiguriert ggsave() im R-Skript für den Export in hoher Auflösung (300/600 DPI oder bearbeitbares Vektor-PDF).">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-exportacao" onchange="atualizarConfigGrafico('exportacao', this.value)">
+                      <option value="300_png">PNG — 300 DPI (Padrão Publicação)</option>
+                      <option value="600_png">PNG — 600 DPI (Alta Definição)</option>
+                      <option value="600_tiff">TIFF — 600 DPI (Periódicos)</option>
+                      <option value="pdf">PDF Vetorial (Editável)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Exportar Tabelas (Excel / CSV)
+                      <span class="help-tip" data-help="Salva automaticamente as tabelas estatísticas finais em planilha Excel (.xlsx) ou CSV na pasta de saída, com data e hora local no nome." data-help-en="Automatically saves final statistical tables as an Excel workbook (.xlsx) or CSV files in the output folder, stamped with local date and time." data-help-es="Guarda automáticamente las tablas estadísticas finales en Excel (.xlsx) o CSV en la carpeta de salida, con fecha y hora local." data-help-de="Speichert die finalen Ergebnistabellen automatisch als Excel-Datei (.xlsx) oder CSV mit lokalem Zeitstempel im Ausgabeordner.">?</span>
+                    </label>
+                    <select class="dune-select dune-select-full" id="cfg-exportar-tabelas" onchange="atualizarConfigGrafico('exportar_tabelas', this.value)">
+                      <option value="none">Não exportar tabelas (apenas console)</option>
+                      <option value="xlsx">Excel (.xlsx — abas organizadas)</option>
+                      <option value="csv">CSV (.csv — nativo, sem pacotes extras)</option>
+                    </select>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Nome da Pasta de Saída
+                      <span class="help-tip" data-help="Subpasta criada ao lado da sua planilha (ou caminho absoluto escolhido no botão ao lado) para guardar as imagens exportadas." data-help-en="Subfolder created next to your spreadsheet (or absolute folder chosen via the button) to store exported figures." data-help-es="Subcarpeta creada junto a su hoja de cálculo (o ruta absoluta elegida con el botón) para guardar las imágenes exportadas." data-help-de="Unterordner neben Ihrer Tabelle (oder über die Schaltfläche gewählter Pfad) zum Speichern der exportierten Grafiken.">?</span>
+                    </label>
+                    <div class="titulo-input-row">
+                      <input type="text" id="cfg-pasta-graficos" class="dune-input dune-input-full" placeholder="Graficos_EasyR" oninput="atualizarConfigGrafico('pasta_graficos', this.value)" />
+                      <button type="button" class="btn-ghost btn-mini" id="btn-procurar-pasta" onclick="escolherPastaSaida()" title="Escolher pasta no computador">Escolher...</button>
+                    </div>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Título do Eixo X (Opcional)
+                      <span class="help-tip" data-help="Substitui o nome técnico da coluna da planilha por um título formatado (ex.: Doses de Biochar (t ha⁻¹)). Deixe vazio para usar o nome da coluna." data-help-en="Replaces the raw column header with a formatted axis title (e.g., Biochar Rates (t ha⁻¹)). Leave blank to use the column name." data-help-es="Reemplaza el encabezado de la columna por un título formateado (p. ej., Dosis de Biochar (t ha⁻¹)). Déjelo vacío para usar el nombre de la columna." data-help-de="Ersetzt den Spaltennamen durch einen formatierten Achsentitel (z. B. Biochar-Dosis (t ha⁻¹)). Leer lassen für den Spaltennamen.">?</span>
+                    </label>
+                    <input type="text" id="cfg-rotulo-x" class="dune-input dune-input-full" placeholder="Automático (coluna da planilha)" oninput="atualizarConfigGrafico('rotulo_x', this.value)" />
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Título do Eixo Y (Opcional)
+                      <span class="help-tip" data-help="Define um rótulo personalizado para o eixo vertical (ex.: Produtividade de Grãos (kg ha⁻¹)). Se vazio, usa o nome da variável resposta." data-help-en="Sets a custom vertical axis label (e.g., Grain Yield (kg ha⁻¹)). Leave blank to use the response variable name." data-help-es="Define una etiqueta personalizada para el eje vertical (p. ej., Rendimiento de Grano (kg ha⁻¹)). Si se deja vacío, usa el nombre de la variable respuesta." data-help-de="Legt eine eigene Beschriftung für die Y-Achse fest (z. B. Kornertrag (kg ha⁻¹)). Leer lassen für den Namen der Zielvariable.">?</span>
+                    </label>
+                    <input type="text" id="cfg-rotulo-y" class="dune-input dune-input-full" placeholder="Automático (variável resposta)" oninput="atualizarConfigGrafico('rotulo_y', this.value)" />
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Limites do Eixo X (Mín / Máx)
+                      <span class="help-tip" data-help="Padroniza onde o eixo horizontal começa e termina (ex.: de 0 até 12). Deixe vazio para ajuste automático. Em gráficos de barras/boxplots categóricos, o eixo X corresponde ao índice das colunas (1, 2, 3...)." data-help-en="Standardizes where the horizontal axis starts and ends (e.g., 0 to 12). Leave blank for automatic scaling. For categorical bar/box plots, X corresponds to column indices (1, 2, 3...)." data-help-es="Estandariza dónde comienza y termina el eje horizontal (p. ej., de 0 a 12). Déjelo vacío para ajuste automático. En gráficos categóricos, X corresponde al índice de las columnas (1, 2, 3...)." data-help-de="Legt Start- und Endwert der X-Achse fest (z. B. 0 bis 12). Leer lassen für automatische Skalierung. Bei kategorialen Diagrammen entspricht X dem Spaltenindex (1, 2, 3...).">?</span>
+                    </label>
+                    <div class="limites-eixo-row">
+                      <input type="number" step="any" id="cfg-x-min" class="dune-input dune-input-full" placeholder="Mín (Auto)" oninput="atualizarConfigGrafico('x_min', this.value)" />
+                      <input type="number" step="any" id="cfg-x-max" class="dune-input dune-input-full" placeholder="Máx (Auto)" oninput="atualizarConfigGrafico('x_max', this.value)" />
+                      <button type="button" class="btn-ghost btn-mini" onclick="limparLimitesEixo('x')" title="Voltar eixo X para automático">Auto</button>
+                    </div>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Limites do Eixo Y (Mín / Máx)
+                      <span class="help-tip" data-help="Padroniza a altura do eixo vertical entre diferentes gráficos (ex.: de 0 até 10). Deixe vazio para ajuste automático pelo EasyR." data-help-en="Standardizes vertical axis range across multiple charts (e.g., 0 to 10). Leave blank for automatic EasyR scaling." data-help-es="Estandariza el rango del eje vertical entre diferentes gráficos (p. ej., de 0 a 10). Déjelo vacío para ajuste automático de EasyR." data-help-de="Vereinheitlicht den Wertebereich der Y-Achse über mehrere Grafiken (z. B. 0 bis 10). Leer lassen für automatische Skalierung.">?</span>
+                    </label>
+                    <div class="limites-eixo-row">
+                      <input type="number" step="any" id="cfg-y-min" class="dune-input dune-input-full" placeholder="Mín (Auto)" oninput="atualizarConfigGrafico('y_min', this.value)" />
+                      <input type="number" step="any" id="cfg-y-max" class="dune-input dune-input-full" placeholder="Máx (Auto)" oninput="atualizarConfigGrafico('y_max', this.value)" />
+                      <button type="button" class="btn-ghost btn-mini" onclick="limparLimitesEixo('y')" title="Voltar eixo Y para automático">Auto</button>
+                    </div>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Intervalo do Eixo X (Passo)
+                      <span class="help-tip" data-help="Define de quanto em quanto os números aparecem no eixo X numérico (ex.: Regressão). Use 0 para cálculo automático." data-help-en="Sets the tick step interval along a numeric X-axis (e.g., Regression). Use 0 for automatic spacing." data-help-es="Define el intervalo entre marcas en el eje X numérico (p. ej., Regresión). Use 0 para espaciado automático." data-help-de="Legt das Intervall der Achsenmarkierungen auf einer numerischen X-Achse (z. B. Regression) fest. 0 = automatisch.">?</span>
+                    </label>
+                    <div class="limites-eixo-row">
+                      <input type="number" step="any" min="0" id="cfg-passo-x" class="dune-input dune-input-full" value="0" placeholder="0 (Auto)" oninput="atualizarConfigGrafico('passo_x', this.value)" />
+                      <button type="button" class="btn-ghost btn-mini" onclick="resetarPassoEixo('x')" title="Voltar intervalo do eixo X para automático (0)">Auto</button>
+                    </div>
+                  </div>
+
+                  <div class="graf-campo">
+                    <label>
+                      Intervalo do Eixo Y (Passo)
+                      <span class="help-tip" data-help="Define de quanto em quanto os valores aparecem no eixo vertical Y. Use 0 para cálculo automático." data-help-en="Sets the tick step interval along the vertical Y-axis. Use 0 for automatic spacing." data-help-es="Define el intervalo entre marcas en el eje vertical Y. Use 0 para espaciado automático." data-help-de="Legt das Intervall der Achsenmarkierungen auf der vertikalen Y-Achse fest. 0 = automatisch.">?</span>
+                    </label>
+                    <div class="limites-eixo-row">
+                      <input type="number" step="any" min="0" id="cfg-passo-y" class="dune-input dune-input-full" value="0" placeholder="0 (Auto)" oninput="atualizarConfigGrafico('passo_y', this.value)" />
+                      <button type="button" class="btn-ghost btn-mini" onclick="resetarPassoEixo('y')" title="Voltar intervalo do eixo Y para automático (0)">Auto</button>
+                    </div>
+                  </div>
                 </div>
 
-                <input type="range" min="0" max="360" value="32" class="hue-slider" id="slider-matiz" oninput="mudarMatiz(this.value)" />
+                <div class="graf-aviso-box" id="box-aviso-passo">
+                  <strong>Aviso sobre o intervalo dos eixos (0 = Automático):</strong> O valor do intervalo segue exatamente a <strong>unidade dos seus dados</strong> (ex.: use <strong>0.5</strong> ou <strong>1</strong> para escalas de 0 a 6; use <strong>100</strong> para escalas de 0 a 1000). Evite intervalos muito pequenos em escalas grandes para não sobrepor números no eixo.
+                </div>
 
-                <div class="swatches-grid" id="grid-swatches"></div>
+                <div class="graf-aviso-box" id="box-aviso-escala">
+                  <strong>Aviso sobre limites manuais de X e Y:</strong> O recomendado é deixar os campos em branco (<strong>Automático</strong>) para que o EasyR calcule as margens ideais. Caso você defina um valor <strong>máximo muito baixo</strong> (ou mínimo muito alto), barras, pontos, curvas ou letras poderão ser cortados na área visível do gráfico.
+                </div>
 
-                <div class="hex-row">
-                  <div class="preview-cor-atual" id="preview-cor"></div>
-                  <input type="text" id="input-hex" class="dune-input input-hex" maxlength="7" value="#F2A33A" oninput="digitarHex(this.value)" />
-                  <span class="texto-hex-dica">HEX (#000000 a #FFFFFF)</span>
+                <div class="graf-aviso-box" id="box-aviso-visual">
+                  <strong>Aviso sobre acabamento visual:</strong> Dependendo da quantidade de tratamentos ou do comprimento dos textos, podem ocorrer pequenos defeitos de alinhamento ou cortes nas bordas da imagem gerada no R. Sugere-se manter os <strong>nomes dos tratamentos, fatores e rótulos pequenos</strong> para evitar cortes nos eixos e legendas.
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Coluna Direita: Estúdio de Publicação Científica -->
-          <div class="panel-box panel-scroll" id="bloco-estilo-grafico">
-            <div class="studio-header">
-              <h4>
-                <span>
-                  Acabamento Científico do Gráfico
-                  <span class="help-tip" data-help="Personaliza o tema do ggplot2, tipografia, barras de erro, equações e exportação. Use 'Padrão Artigo' ou salve suas próprias configurações em Personalizado 1, 2 e 3.">?</span>
-                </span>
-              </h4>
-
-              <div class="presets-toolbar">
-                <button class="btn-ghost btn-mini" id="btn-padrao-artigo" onclick="resetarConfigGrafico()" title="Restaurar configurações padrão de artigo científico">
-                  Padrão Artigo
-                </button>
-                <div class="presets-slots-group" id="bar-presets-grafico"></div>
+          <!-- COLUNA DIREITA: Retângulo Grande de Pré-visualização ao Vivo (SVG) -->
+          <div class="panel-box preview-panel" id="bloco-preview-grafico">
+            <h4>
+              <span>
+                <span id="h4-preview-vivo">Pré-visualização ao Vivo</span>
+                <span class="help-tip" data-help="Simulação vetorial apenas para visualização estética de cores, tema, fonte e marcadores antes de rodar o script no R ou RStudio. Trocar o modelo ao lado não altera o cálculo; para realizar outra análise estatística, inicie uma nova análise." data-help-en="Vector simulation strictly for visual preview of colors, theme, font, and markers before running the script in R or RStudio. Switching the preview model does not change the statistical test; to run a different analysis, start a new analysis." data-help-es="Simulación vectorial solo para vista previa estética de colores, tema, fuente y marcadores antes de ejecutar el script en R o RStudio. Cambiar el modelo de vista previa no altera la prueba estadística." data-help-de="Vektorsimulation nur zur optischen Vorschau von Farben, Thema, Schrift und Markern vor der Ausführung in R oder RStudio. Ein Wechsel des Vorschaumodells ändert nicht den statistischen Test.">?</span>
+              </span>
+              <div class="acoes-inline">
+                <select class="dune-select preview-mode-select" id="preview-modo-tipo" onchange="renderizarPreviewGrafico()" title="Apenas para visualização estética — para outra análise, inicie uma nova análise">
+                  <option value="auto">Modelo Atual</option>
+                  <option value="barras">Colunas + Letras</option>
+                  <option value="dunnett">Dunnett (Controle)</option>
+                  <option value="regressao">Regressão Polinomial</option>
+                  <option value="boxplot">Boxplot + Pontos</option>
+                  <option value="distribuicao">Histograma + Curva Normal</option>
+                  <option value="pca">PCA Biplot</option>
+                  <option value="correlacao">Matriz Correlação</option>
+                  <option value="dendrograma">Dendrograma</option>
+                </select>
               </div>
+            </h4>
+
+            <div class="preview-canvas-wrap" id="preview-canvas-wrap">
+              <svg id="svg-preview-grafico" viewBox="0 0 560 430" preserveAspectRatio="xMidYMid meet"></svg>
             </div>
 
-            <!-- Sub-bloco A: Estrutura e Fundo -->
-            <div class="graf-secao">
-              <div class="graf-secao-titulo">1. Estrutura, Moldura e Fundo</div>
-              <div class="graf-grid-2">
-                <div class="graf-campo">
-                  <label>
-                    Estilo da Moldura
-                    <span class="help-tip" data-help="Clássico (theme_classic) mostra apenas os eixos X e Y em L, sendo o padrão preferido de revistas científicas. Caixa fechada (theme_bw) desenha borda nos 4 lados.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-tema" onchange="atualizarConfigGrafico('tema', this.value)">
-                    <option value="classic">Clássico (Eixos X e Y em L)</option>
-                    <option value="bw">Caixa Fechada (Borda 4 lados)</option>
-                    <option value="minimal">Minimalista (Sem bordas)</option>
-                    <option value="light">Claro Suave (Grade leve)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Linhas de Grade (Grid)
-                    <span class="help-tip" data-help="Controla as linhas auxiliares no fundo do gráfico. Revistas científicas geralmente pedem fundo limpo (Sem grade) ou apenas linhas horizontais principais.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-grid" onchange="atualizarConfigGrafico('grid', this.value)">
-                    <option value="none">Sem grade (Fundo limpo)</option>
-                    <option value="major_y">Apenas horizontais principais</option>
-                    <option value="major">Principais (X e Y)</option>
-                    <option value="both">Completa (Principais + Secundárias)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Fundo da Imagem
-                    <span class="help-tip" data-help="Escolha Branco Sólido para artigos/PDFs ou Transparente para inserir diretamente sobre slides e pôsteres sem caixa branca ao redor.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-fundo" onchange="atualizarConfigGrafico('fundo', this.value)">
-                    <option value="white">Branco sólido (#FFFFFF)</option>
-                    <option value="transparent">Transparente (Slides / Pôster)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Ancorar Eixo Y no Zero
-                    <span class="help-tip" data-help="Elimina o vão vazio abaixo das barras (expand = 0 na base) e adiciona 15% de folga no topo para que as letras estatísticas não fiquem cortadas.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-ancorar-zero" onchange="atualizarConfigGrafico('ancorar_zero', this.value === 'true')">
-                    <option value="true">Sim (Base em 0 + folga topo)</option>
-                    <option value="false">Automático (Escala livre)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Sub-bloco B: Tipografia e Eixos -->
-            <div class="graf-secao">
-              <div class="graf-secao-titulo">2. Tipografia e Eixos</div>
-              <div class="graf-grid-2">
-                <div class="graf-campo">
-                  <label>
-                    Família da Fonte
-                    <span class="help-tip" data-help="Sem serifa (Arial/Helvetica) é exigida pela maioria das revistas internacionais; Com serifa (Times New Roman) segue normas clássicas de teses e dissertações.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-fonte-familia" onchange="atualizarConfigGrafico('fonte_familia', this.value)">
-                    <option value="sans">Sem Serifa (Arial / Helvetica)</option>
-                    <option value="serif">Com Serifa (Times New Roman)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Tamanho Base da Fonte
-                    <span class="help-tip" data-help="Define o tamanho dos textos nos eixos e legendas. Use 12 pt ou 14 pt quando a figura for reduzida para uma coluna de revista.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-fonte-tamanho" onchange="atualizarConfigGrafico('fonte_tamanho', Number(this.value))">
-                    <option value="10">10 pt (Compacto)</option>
-                    <option value="12" selected>12 pt (Padrão Artigo)</option>
-                    <option value="14">14 pt (Alta Legibilidade)</option>
-                    <option value="16">16 pt (Pôster / Apresentação)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Cor das Letras e Eixos
-                    <span class="help-tip" data-help="Por padrão o ggplot2 usa cinza escuro nas letras. Trocar para Preto Puro (#000000) evita impressão apagada e atende normas editoriais.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-cor-texto" onchange="atualizarConfigGrafico('cor_texto', this.value)">
-                    <option value="#000000">Preto Puro (#000000)</option>
-                    <option value="#222222">Grafite Escuro (#222222)</option>
-                    <option value="#503C2C">Marrom Sépia (#503C2C)</option>
-                    <option value="#1B365D">Azul Marinho (#1B365D)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Ângulo dos Nomes no Eixo X
-                    <span class="help-tip" data-help="Incline para 45° ou 90° quando os nomes dos tratamentos forem longos e estiverem se sobrepondo no eixo horizontal.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-angulo-x" onchange="atualizarConfigGrafico('angulo_x', Number(this.value))">
-                    <option value="0">0° (Horizontal)</option>
-                    <option value="45">45° (Inclinado)</option>
-                    <option value="90">90° (Vertical)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Sub-bloco C: Camadas Estatísticas (Adaptável por análise) -->
-            <div class="graf-secao" id="secao-camadas-estat">
-              <div class="graf-secao-titulo">3. Elementos Estatísticos na Figura</div>
-              <div class="graf-grid-2">
-                <div class="graf-campo" id="grp-barras-erro">
-                  <label>
-                    Barras de Erro
-                    <span class="help-tip" data-help="Erro Padrão (EPM) mede a precisão da média e é o mais usado em artigos agronômicos; Desvio Padrão (DP) mostra a dispersão dos dados.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-barra-erro" onchange="atualizarConfigGrafico('barra_erro', this.value)">
-                    <option value="se">Erro Padrão da Média (EPM)</option>
-                    <option value="sd">Desvio Padrão (DP)</option>
-                    <option value="ci">Intervalo de Confiança (IC 95%)</option>
-                    <option value="none">Ocultar barras de erro</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo" id="grp-letras">
-                  <label>
-                    Letras / Marcadores de Média
-                    <span class="help-tip" data-help="Exibe ou oculta as letras do teste de comparação (Tukey, Scott-Knott, Scheffé) ou asteriscos de significância (Dunnett) acima das barras.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-mostrar-letras" onchange="atualizarConfigGrafico('mostrar_letras', this.value === 'true')">
-                    <option value="true">Exibir letras/marcadores</option>
-                    <option value="false">Ocultar letras</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo" id="grp-pontos">
-                  <label>
-                    Pontos Individuais (Jitter)
-                    <span class="help-tip" data-help="Plota cada repetição real sobre as barras ou boxplots. Muitos revisores exigem essa camada para mostrar a distribuição real dos dados.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-mostrar-pontos" onchange="atualizarConfigGrafico('mostrar_pontos', this.value === 'true')">
-                    <option value="false">Ocultar pontos brutos</option>
-                    <option value="true">Mostrar pontos das repetições</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo" id="grp-reg-eq">
-                  <label>
-                    Equação e R² no Gráfico
-                    <span class="help-tip" data-help="Escreve automaticamente a equação do polinômio ajustado e o coeficiente de determinação (R²) dentro da área do gráfico.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-reg-equacao" onchange="atualizarConfigGrafico('reg_equacao', this.value === 'true')">
-                    <option value="true">Exibir Equação + R²</option>
-                    <option value="false">Ocultar Equação</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo" id="grp-reg-ic">
-                  <label>
-                    Faixa de Confiança (95%)
-                    <span class="help-tip" data-help="Desenha a sombra do intervalo de confiança ao redor da curva de regressão ajustada (se = TRUE no geom_smooth).">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-reg-ic" onchange="atualizarConfigGrafico('reg_ic', this.value === 'true')">
-                    <option value="true">Mostrar faixa sombreada</option>
-                    <option value="false">Apenas a linha da curva</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo" id="grp-reg-linetype">
-                  <label>
-                    Diferenciar Curvas (P&B)
-                    <span class="help-tip" data-help="Alterna o traçado entre linha contínua, tracejada e pontilhada quando há múltiplos grupos, garantindo leitura mesmo em impressão preto e branco.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-reg-linetype" onchange="atualizarConfigGrafico('reg_linetype', this.value === 'true')">
-                    <option value="true">Sim (Cor + Tipo de Linha)</option>
-                    <option value="false">Não (Todas contínuas)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo" id="grp-multi-rotulos">
-                  <label>
-                    Rótulos / Valores na Figura
-                    <span class="help-tip" data-help="Exibe os valores numéricos de correlação (r) dentro das células ou os nomes das amostras/variáveis na PCA e dendrogramas.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-multi-rotulos" onchange="atualizarConfigGrafico('multi_rotulos', this.value === 'true')">
-                    <option value="true">Exibir rótulos/valores</option>
-                    <option value="false">Ocultar rótulos</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo" id="grp-pca-elipse">
-                  <label>
-                    Elipses de Confiança (PCA)
-                    <span class="help-tip" data-help="Traça elipses de confiança (95%) ao redor de cada tratamento/grupo no biplot de Componentes Principais.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-pca-elipse" onchange="atualizarConfigGrafico('pca_elipse', this.value === 'true')">
-                    <option value="true">Exibir elipses (quando houver grupo)</option>
-                    <option value="false">Ocultar elipses</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Sub-bloco D: Legenda, Eixos Personalizados e Exportação -->
-            <div class="graf-secao">
-              <div class="graf-secao-titulo">4. Legenda, Rótulos e Exportação (ggsave)</div>
-              <div class="graf-grid-2">
-                <div class="graf-campo">
-                  <label>
-                    Posição da Legenda
-                    <span class="help-tip" data-help="Escolha Ocultar legenda quando os tratamentos já estiverem identificados no eixo X, evitando redundância exigida por revisores.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-legenda" onchange="atualizarConfigGrafico('legenda', this.value)">
-                    <option value="top">Topo (Acima do gráfico)</option>
-                    <option value="bottom">Base (Abaixo do gráfico)</option>
-                    <option value="left">Esquerda (Lateral)</option>
-                    <option value="right">Direita (Lateral)</option>
-                    <option value="none">Ocultar legenda</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Salvar Gráficos em Pasta
-                    <span class="help-tip" data-help="Quando ativado, o script R cria uma pasta no diretório da planilha e exporta cada gráfico automaticamente. Se desativado, os gráficos são exibidos apenas na janela Plots do RStudio.">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-salvar-graficos" onchange="atualizarConfigGrafico('salvar_graficos', this.value === 'true')">
-                    <option value="true">Sim (Salvar arquivos na pasta)</option>
-                    <option value="false">Não (Exibir apenas no RStudio)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Formato e Resolução
-                    <span class="help-tip" data-help="Configura o comando ggsave() no final do script R para salvar as figuras automaticamente em alta definição (300/600 DPI ou PDF vetorial).">?</span>
-                  </label>
-                  <select class="dune-select dune-select-full" id="cfg-exportacao" onchange="atualizarConfigGrafico('exportacao', this.value)">
-                    <option value="300_png">PNG — 300 DPI (Padrão Publicação)</option>
-                    <option value="600_png">PNG — 600 DPI (Alta Definição)</option>
-                    <option value="600_tiff">TIFF — 600 DPI (Periódicos)</option>
-                    <option value="pdf">PDF Vetorial (Editável)</option>
-                  </select>
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Nome da Pasta de Saída
-                    <span class="help-tip" data-help="Subpasta criada ao lado da sua planilha para guardar as imagens exportadas (padrão: Graficos_EasyR).">?</span>
-                  </label>
-                  <input type="text" id="cfg-pasta-graficos" class="dune-input dune-input-full" placeholder="Graficos_EasyR" oninput="atualizarConfigGrafico('pasta_graficos', this.value)" />
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Título do Eixo X (Opcional)
-                    <span class="help-tip" data-help="Substitui o nome técnico da coluna da planilha por um título formatado (ex.: Doses de Biochar (t ha⁻¹)). Deixe vazio para usar o nome da coluna.">?</span>
-                  </label>
-                  <input type="text" id="cfg-rotulo-x" class="dune-input dune-input-full" placeholder="Automático (coluna da planilha)" oninput="atualizarConfigGrafico('rotulo_x', this.value)" />
-                </div>
-
-                <div class="graf-campo">
-                  <label>
-                    Título do Eixo Y (Opcional)
-                    <span class="help-tip" data-help="Define um rótulo personalizado para o eixo vertical (ex.: Produtividade de Grãos (kg ha⁻¹)). Se vazio, usa o nome da variável resposta.">?</span>
-                  </label>
-                  <input type="text" id="cfg-rotulo-y" class="dune-input dune-input-full" placeholder="Automático (variável resposta)" oninput="atualizarConfigGrafico('rotulo_y', this.value)" />
-                </div>
-              </div>
-
-              <div class="graf-aviso-box">
-                <strong>Aviso sobre acabamento visual:</strong> Dependendo da quantidade de tratamentos ou do comprimento dos textos, podem ocorrer pequenos defeitos de alinhamento ou cortes nas bordas da imagem gerada no R. Sugere-se manter os <strong>nomes dos tratamentos, fatores e rótulos pequenos</strong> para evitar cortes nos eixos e legendas.
-              </div>
+            <div class="preview-legenda-rodape" id="preview-rodape-nota">
+              Os modelos acima servem apenas para visualização estética. Para executar outra análise estatística, clique em "+ Nova Análise".
             </div>
           </div>
         </div>
 
         <div class="footer-nav">
-          <button class="btn-ghost" onclick="abrirGuia(3)">← Voltar para Variáveis</button>
-          <button class="btn-solar" onclick="concluirConfiguracao()">Gerar Código R →</button>
+          <button class="btn-ghost" id="btn-voltar-g3" onclick="abrirGuia(3)">← Voltar para Variáveis</button>
+          <button class="btn-solar" id="btn-gerar-r" onclick="concluirConfiguracao()">Gerar Código R →</button>
         </div>
       </section>
 
@@ -513,16 +719,20 @@
       <section class="guia" id="guia-5">
         <div class="guia-header">
           <h2 id="titulo-guia-5">Script R Gerado</h2>
-          <p>O código abaixo pode ser editado diretamente aqui antes de copiar para o RStudio ou salvar em arquivo.</p>
+          <p id="p-guia-5">O código abaixo pode ser editado diretamente aqui antes de copiar para o R ou RStudio ou salvar em arquivo.</p>
         </div>
 
         <div class="resultado-grid">
           <div class="panel-box">
             <h4>
               <span>
-                Resumo da Configuração
-                <span class="help-tip" data-help="Conferência geral dos parâmetros estatísticos e visuais escolhidos antes de exportar o script.">?</span>
+                <span id="h4-resumo">Resumo da Configuração</span>
+                <span class="help-tip" data-help="Conferência geral dos parâmetros estatísticos e visuais escolhidos antes de exportar o script." data-help-en="Overview of all selected statistical and visual parameters before exporting your script." data-help-es="Resumen general de los parámetros estadísticos y visuales seleccionados antes de exportar su script." data-help-de="Übersicht aller gewählten statistischen und visuellen Parameter vor dem Export Ihres Skripts.">?</span>
+                <span class="badge-idioma-resumo" id="badge-idioma-resumo">PT</span>
               </span>
+              <button type="button" class="btn-ghost btn-mini" id="btn-salvar-padrao-g5" onclick="salvarPreferenciasPadrao(this)" title="Salvar idioma, tema, α, paleta e estilo gráfico como padrão ao abrir o EasyR">
+                Salvar Padrão
+              </button>
             </h4>
             <div class="resumo-info" id="box-resumo-final"></div>
           </div>
@@ -530,12 +740,12 @@
           <div class="panel-box">
             <h4>
               <span>
-                Código R
-                <span class="help-tip" data-help="Script pronto e autônomo para rodar no R ou RStudio. Ele já instala/carrega os pacotes necessários e aponta para a sua planilha.">?</span>
+                <span id="h4-codigo-r">Código R</span>
+                <span class="help-tip" data-help="Script pronto e autônomo para rodar no R ou RStudio. Ele já instala/carrega os pacotes necessários e aponta para a sua planilha." data-help-en="Standalone, ready-to-run script for R or RStudio. It automatically installs/loads required packages and points directly to your spreadsheet." data-help-es="Script autónomo y listo para ejecutar en R o RStudio. Instala y carga automáticamente los paquetes necesarios y apunta directamente a su hoja de cálculo." data-help-de="Eigenständiges, sofort ausführbares Skript für R oder RStudio. Es installiert/lädt benötigte Pakete automatisch und verweist direkt auf Ihre Tabelle.">?</span>
               </span>
               <div class="acoes-inline">
                 <button class="btn-ghost btn-code-action" id="btn-copiar-r" onclick="copiarScriptR()">Copiar Código</button>
-                <button class="btn-solar btn-code-save" onclick="salvarScriptR()">Salvar (.R)</button>
+                <button class="btn-solar btn-code-save" id="btn-salvar-r" onclick="salvarScriptR()">Salvar (.R)</button>
               </div>
             </h4>
             <textarea id="output-script-r" class="codigo-editor" spellcheck="false"></textarea>
@@ -543,7 +753,7 @@
         </div>
 
         <div class="footer-nav">
-          <button class="btn-ghost" onclick="abrirGuia(4)">← Ajustar Parâmetros</button>
+          <button class="btn-ghost" id="btn-voltar-g4" onclick="abrirGuia(4)">← Ajustar Parâmetros</button>
         </div>
       </section>
     </div>
@@ -583,8 +793,8 @@
 
         <div class="modal-link-box">
           <label>Link da Playlist de Tutoriais:</label>
-          <a href="https://youtube.com/playlist?list=PLeOG4lxJDPIs&si=nijgV75SmmWGt0_q" target="_blank" rel="noopener noreferrer" id="link-playlist-yt">
-            https://youtube.com/playlist?list=PLeOG4lxJDPIs&si=nijgV75SmmWGt0_q
+          <a href="https://youtube.com/playlist?list=PLPdS_qTH3Atk&si=lLZ8UwrB4KwrztKj" target="_blank" rel="noopener noreferrer" id="link-playlist-yt">
+            https://youtube.com/playlist?list=PLPdS_qTH3Atk&si=lLZ8UwrB4KwrztKj
           </a>
         </div>
       </div>
@@ -611,8 +821,8 @@
             </div>
           </div>
 
-          <div class="qrcode-box" id="box-qrcode-lattes">
-            <img src="qrcode_lattes.png" alt="QR Code Currículo Lattes" />
+        <div class="qrcode-box" id="box-qrcode-lattes">
+            <img src="qrcode_lattes.png" alt="QR Code Currículo Lattes" onerror="this.style.display='none'; this.parentElement.textContent='QR Code Lattes';" />
           </div>
         </div>
       </div>
@@ -643,8 +853,67 @@
       </div>
     </div>
   </div>
-  
-<!--========= 11. CONEXÃO COM O MOTOR JAVASCRIPT ==============-->
-<script src="app.js?v=6"></script>
+
+  <!--========= 10B. MODAL DE APARÊNCIA (CORES, ESTILOS E EFEITOS) ==============-->
+  <div class="modal-info-overlay" id="modal-aparencia-overlay" onclick="fecharModalAparenciaPorFora(event)">
+    <div class="modal-info-card modal-aparencia-card" role="dialog" aria-modal="true">
+      <button class="modal-close-x" onclick="fecharModalAparencia()" aria-label="Fechar janela">×</button>
+      <h3 id="titulo-modal-aparencia" style="margin-bottom: 14px;">Aparência do EasyR</h3>
+
+      <div class="aparencia-tabs">
+        <button type="button" class="aparencia-tab-btn ativo" id="tab-ap-cores" onclick="trocarAbaAparencia('cores')">Cores</button>
+        <button type="button" class="aparencia-tab-btn" id="tab-ap-estilos" onclick="trocarAbaAparencia('estilos')">Estilos</button>
+        <button type="button" class="aparencia-tab-btn" id="tab-ap-efeitos" onclick="trocarAbaAparencia('efeitos')">Efeitos</button>
+      </div>
+
+      <div id="painel-ap-cores">
+        <div class="temas-grid" id="grid-temas-cores"></div>
+      </div>
+
+      <div id="painel-ap-estilos" style="display: none;">
+        <div class="aparencia-secao-lbl" id="ap-estilos-titulo">Estilos estáticos (Fundo e botões)</div>
+        <div class="temas-grid" id="grid-estilos-visuais"></div>
+      </div>
+
+      <div id="painel-ap-efeitos" style="display: none;">
+        <div class="efeito-row" style="flex-direction: column; align-items: stretch;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div class="efeito-row-txt">
+              <strong id="ap-som-titulo">Sons discretos de clique</strong>
+              <small id="ap-som-desc">Reproduz um feedback sonoro suave ao clicar em botões e cartões.</small>
+            </div>
+            <label class="efeito-toggle">
+              <input type="checkbox" id="chk-som-interface" checked onchange="alternarSomInterface(this.checked)" />
+              <span id="ap-som-estado">Ativado</span>
+            </label>
+          </div>
+          <div class="volume-row">
+            <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);" id="ap-som-vol-lbl">Volume</span>
+            <input type="range" class="volume-slider" id="rng-som-volume" min="0" max="100" step="1" value="20" oninput="atualizarVolumeSomInterface(this.value, false)" onchange="atualizarVolumeSomInterface(this.value, true)" />
+            <span class="volume-valor" id="ap-som-vol-val">20%</span>
+          </div>
+        </div>
+        <div class="aparencia-secao-lbl" id="ap-efeitos-titulo">Efeitos visuais de fundo</div>
+        <div class="efeito-row" style="padding: 9px 14px; margin-bottom: 10px;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);" id="ap-efeito-int-lbl">Intensidade</span>
+          <input type="range" class="volume-slider" id="rng-efeito-intensidade" min="10" max="100" step="5" value="50" oninput="atualizarIntensidadeEfeito(this.value, false)" onchange="atualizarIntensidadeEfeito(this.value, true)" />
+          <span class="volume-valor" id="ap-efeito-int-val">50%</span>
+        </div>
+        <div class="temas-grid" id="grid-efeitos-visuais"></div>
+      </div>
+    </div>
+  </div>
+
+<!--========= 11. CONEXÃO COM OS MÓDULOS JAVASCRIPT ==============-->
+<script src="js/constantes.js?v=21"></script>
+<script src="js/sons.js?v=21"></script>
+<script src="js/efeitos.js?v=21"></script>
+<script src="js/notificacoes.js?v=21"></script>
+<script src="js/ponte_dados.js?v=21"></script>
+<script src="js/i18n.js?v=21"></script>
+<script src="js/paleta_perfis.js?v=21"></script>
+<script src="js/preview_svg.js?v=21"></script>
+<script src="js/wizard.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>

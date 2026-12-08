@@ -1,0 +1,34 @@
+# UTF-8
+# Metadados de versão Windows para reduzir falsos positivos em antivírus
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 1, 0, 0),
+    prodvers=(1, 1, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo(
+      [
+        StringTable(
+          '041604B0',
+          [
+            StringStruct('CompanyName', 'Neivaldo Messias M. Ribeiro Junior'),
+            StringStruct('FileDescription', 'EasyR - Gerador de Scripts Estatisticos e Graficos Cientificos em R'),
+            StringStruct('FileVersion', '1.1.0.0'),
+            StringStruct('InternalName', 'EasyR'),
+            StringStruct('LegalCopyright', 'Copyright (c) 2026 Neivaldo Messias M. Ribeiro Junior (GPL-3.0)'),
+            StringStruct('OriginalFilename', 'EasyR.exe'),
+            StringStruct('ProductName', 'EasyR'),
+            StringStruct('ProductVersion', '1.1.0'),
+          ]
+        )
+      ]
+    ),
+    VarFileInfo([VarStruct('Translation', [1046, 1200])])
+  ]
+)
